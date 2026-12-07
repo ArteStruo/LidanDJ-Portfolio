@@ -2,29 +2,24 @@ import { DualIdentityContent } from "./dualIdentity.types";
 
 export const dualIdentityContent: DualIdentityContent = {
   artist: {
-    label: "The Artist",
-    title: "LIDAN",
+    label: "The DJ",
+    title: "Lidan",
     story:
-      "LIDAN is the pulse of Colombo’s underground electronic scene — a sonic architect of deep progressive journeys, hypnotic transitions, and marathon sets that dissolve time. On stage, he becomes movement, energy, and atmosphere.",
-    tags: [
-      "Progressive House",
-      "Atmospheric",
-      "Underground",
-      "Marathon Sets",
-    ],
+      "Lidan is the name in the booth: deep progressive journeys, long hypnotic blends and marathon sets that lose track of time. On a good night he plays to the room, not the clock, and the room follows.",
+    tags: ["Progressive house", "Melodic house", "Extended sets", "Underground"],
     highlights: [],
   },
   real: {
-    label: "The Human",
+    label: "The producer",
     title: "Nadil Kottegoda",
     story:
-      "Away from the lights and the crowd is Nadil Kottegoda — the mind behind the emotion. A disciplined creative obsessed with sound design, storytelling, and the psychological depth of music, his process begins in silence long before it reaches the dance floor.",
+      "Away from the lights is Nadil Kottegoda, the producer who builds the sets before anyone hears them. The work starts in quiet: digging for records, shaping sounds and planning how a night should rise and fall.",
     tags: [],
     highlights: [
       "Late-night studio sessions",
-      "Sound curation and storytelling",
-      "Emotion-driven set architecture",
-      "A relentless pursuit of depth",
+      "Digging and curating records",
+      "Planning the shape of every set",
+      "Sound design and production",
     ],
   },
 };

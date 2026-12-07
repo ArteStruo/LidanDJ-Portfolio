@@ -1,95 +1,72 @@
-"use client";
-
-import { useState } from "react";
-import { BioStats } from "@/components/music/BioStats";
-import { FeaturedTracks } from "@/components/music/FeaturedTracks";
-import { MusicHeader } from "@/components/music/MusicHeader";
-import { SoundCloudPlayer } from "@/components/music/SoundCloudPlayer";
-import { StreamingPlatforms } from "@/components/music/StreamingPlatforms";
-import { useSoundCloudWidget } from "@/lib/soundcloud/useSoundCloudWidget";
+import { MixPlayer } from "@/components/music/MixPlayer";
+import { ArrowUpRight, SocialIcon } from "@/components/site/icons";
+import { SectionHeading } from "@/components/site/SectionHeading";
 import type { MusicTrack } from "@/lib/content-store";
+import { facts, socials } from "@/lib/site";
 
-type MusicPageClientProps = {
-  tracks: MusicTrack[];
-};
+const channels = [
+  { key: "soundcloud", line: "Full mixes, guest sessions and originals" },
+  { key: "instagram", line: "Clips from the booth and new dates first" },
+  { key: "tiktok", line: "Short cuts from recent sets" },
+] as const;
 
-const platforms = [
-  {
-    label: "SoundCloud",
-    icon: (
-      <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M1.175 12.225c-.015-.067-.025-.136-.025-.207 0-.458.37-.83.826-.83.327 0 .612.192.753.475l.447-.203c-.21-.434-.651-.724-1.2-.724-.732 0-1.326.596-1.326 1.33 0 .734.594 1.33 1.326 1.33.548 0 .988-.29 1.2-.723l-.447-.203c-.14.283-.426.475-.753.475-.456 0-.826-.372-.826-.83v-.023h.025zm3.3.623c-.27 0-.49-.22-.49-.49s.22-.49.49-.49c.27 0 .49.22.49.49s-.22.49-.49.49zm0-1.48c-.547 0-.99.444-.99.99 0 .546.443.99.99.99s.99-.444.99-.99c0-.546-.443-.99-.99-.99zm1.65.49c0-.27.22-.49.49-.49s.49.22.49.49-.22.49-.49.49-.49-.22-.49-.49zm-.5 0c0 .546.443.99.99.99s.99-.444.99-.99c0-.546-.443-.99-.99-.99s-.99.444-.99.99zm6.35-3.07c-.15 0-.27.12-.27.27v4.56c0 .15.12.27.27.27s.27-.12.27-.27v-4.56c0-.15-.12-.27-.27-.27zm1.5.99c-.15 0-.27.12-.27.27v3.57c0 .15.12.27.27.27s.27-.12.27-.27v-3.57c0-.15-.12-.27-.27-.27zm-3 .75c-.15 0-.27.12-.27.27v2.82c0 .15.12.27.27.27s.27-.12.27-.27v-2.82c0-.15-.12-.27-.27-.27zm1.5-.375c-.15 0-.27.12-.27.27v3.195c0 .15.12.27.27.27s.27-.12.27-.27v-3.195c0-.15-.12-.27-.27-.27z" />
-      </svg>
-    ),
-    href: "https://soundcloud.com/nadil-nimnaka",
-  },
-  {
-    label: "Spotify",
-    icon: (
-      <svg className="size-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 0 1-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 0 1-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.622.622 0 0 1 .207.857zm1.224-2.723a.78.78 0 0 1-1.072.257c-2.687-1.652-6.786-2.131-9.965-1.166a.78.78 0 0 1-.973-.519.781.781 0 0 1 .519-.972c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 0 1 .257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 1 1-.543-1.792c3.563-1.081 9.484-.872 13.22 1.37a.937.937 0 0 1-.059 1.578z" />
-      </svg>
-    ),
-    href: "#",
-  },
-];
-
-const bioStats = [
-  { value: "12hr", label: "Marathon Sets", desc: "Non-stop underground journeys" },
-  { value: "100+", label: "Live Performances", desc: "Across Sri Lanka & abroad" },
-  { value: "CMB", label: "Based in Colombo", desc: "Sri Lanka's electronic capital" },
-];
-
-export function MusicPageClient({ tracks }: MusicPageClientProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentSoundIndex, setCurrentSoundIndex] = useState(-1);
-
-  const { widgetRef, play, pause, load } = useSoundCloudWidget({
-    events: {
-      onPlay: () => {
-        setIsPlaying(true);
-      },
-      onPause: () => setIsPlaying(false),
-      onFinish: () => setIsPlaying(false),
-    },
-  });
-
-  const onTrackClick = (index: number) => {
-    if (currentSoundIndex === index) {
-      if (isPlaying) {
-        pause();
-      } else {
-        play();
-      }
-
-      return;
-    }
-
-    setCurrentSoundIndex(index);
-    load(tracks[index].url, {
-      auto_play: true,
-      color: "#ff003f",
-      visual: true,
-      show_user: true,
-    });
-  };
-
-  const initialTrackUrl = tracks[0]?.url ?? "https://soundcloud.com/nadil-nimnaka";
-
+/** Music page body. Server component; only the player itself is client-side. */
+export function MusicPageClient({ tracks }: { tracks: MusicTrack[] }) {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-24 sm:pt-28 pb-16 sm:pb-20">
-      <div className="max-w-[1108px] mx-auto px-4 sm:px-6">
-        <MusicHeader />
-        <SoundCloudPlayer widgetRef={widgetRef} trackUrl={initialTrackUrl} />
-        <StreamingPlatforms platforms={platforms} />
-        <FeaturedTracks
-          tracks={tracks}
-          currentSoundIndex={currentSoundIndex}
-          isPlaying={isPlaying}
-          onTrackClick={onTrackClick}
-        />
-        <BioStats stats={bioStats} />
-      </div>
-    </div>
+    <>
+      <section aria-labelledby="music-title" className="pb-24 pt-32 md:pb-32 md:pt-40">
+        <div className="wrap">
+          <SectionHeading
+            as="h1"
+            index="Music"
+            label={`${tracks.length} mixes & tracks`}
+            id="music-title"
+            title="Mixes & music"
+          >
+            Progressive and melodic house mixes by DJ Lidan, recorded in Colombo and on the
+            road: guest mixes, extended live sets and originals.
+          </SectionHeading>
+          <MixPlayer tracks={tracks} />
+        </div>
+      </section>
+
+      <section aria-labelledby="follow-title" className="border-t border-line py-24 md:py-32">
+        <div className="wrap">
+          <SectionHeading index="02" label="Follow" id="follow-title" title="Where to listen" />
+          <ul className="grid gap-4 md:grid-cols-3">
+            {channels.map(({ key, line }) => (
+              <li key={key}>
+                <a
+                  href={socials[key].href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-arrow group flex h-full flex-col items-start justify-between gap-12 rounded-2xl border border-line bg-panel p-6 font-normal transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-line-strong md:p-8"
+                >
+                  <span className="flex w-full items-center justify-between">
+                    <SocialIcon name={key} className="size-8" />
+                    <ArrowUpRight className="size-5 text-ink-2 transition-colors group-hover:text-ink" />
+                  </span>
+                  <span>
+                    <span className="block text-2xl font-semibold tracking-tight">{socials[key].label}</span>
+                    <span className="mt-1 block text-ink-2">{line}</span>
+                    <span className="meta mt-4 block">{socials[key].handle}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <dl className="mt-16 grid gap-8 border-t border-line pt-10 sm:grid-cols-3">
+            {facts.map((f) => (
+              <div key={f.label} className="flex flex-col">
+                <dt className="mt-2 font-semibold">{f.label}</dt>
+                <dd className="display order-first text-7xl text-brand">{f.value}</dd>
+                <dd className="mt-1 text-ink-2">{f.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    </>
   );
 }

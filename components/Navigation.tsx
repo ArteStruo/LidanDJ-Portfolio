@@ -1,116 +1,159 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { ArrowRight, Equalizer, SocialIcon } from "@/components/site/icons";
+import { socials } from "@/lib/site";
+
+const links = [
+  { path: "/music", label: "Music" },
+  { path: "/gallery", label: "Gallery" },
+  { path: "/about", label: "About" },
+  { path: "/contact", label: "Bookings" },
+];
 
 export function Navigation() {
   const pathname = usePathname();
-  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
-  const isMobileMenuOpen = mobileMenuPath === pathname;
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const open = menuPath === pathname;
 
-  const links = [
-    { path: "/", label: "Home" },
-    { path: "/music", label: "Music" },
-    { path: "/gallery", label: "Gallery" },
-    { path: "/about", label: "About" },
-    { path: "/contact", label: "Contact" }
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuPath(null);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const solid = scrolled || open;
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/80 backdrop-blur-xl border-b border-[rgba(255,255,255,0.05)]"
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        solid
+          ? "border-b border-line bg-night/85 backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent"
+      }`}
     >
-      <div className="max-w-[1108px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="size-9 sm:size-10 bg-[#ff003f] rounded-full flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
-            <svg className="size-5" fill="none" viewBox="0 0 24 24">
-              <path d="M9 18V5L21 12L9 18Z" fill="white" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <span
-            className="text-lg sm:text-xl text-white uppercase tracking-widest"
-            style={{ fontFamily: "'Bebas Neue', sans-serif" }}
-          >
-            DJ Lidan
+      <nav aria-label="Main" className="wrap flex h-[72px] items-center justify-between gap-6">
+        <Link
+          href="/"
+          className="group flex min-h-11 items-center gap-3"
+          aria-label="DJ Lidan, home"
+        >
+          <span className="flex size-9 items-center justify-center rounded-full bg-brand text-white transition-transform duration-300 group-hover:scale-105">
+            <Equalizer className="h-3.5" />
           </span>
+          <span className="display text-[1.6rem] leading-none tracking-wide">Lidan</span>
         </Link>
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {links.map((link) => {
+            const active = pathname === link.path;
+            return (
+              <li key={link.path}>
+                <Link
+                  href={link.path}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-11 items-center px-4 text-[0.9375rem] font-medium transition-colors ${
+                    active ? "text-ink" : "text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                  <span
+                    className={`absolute inset-x-4 bottom-2 h-px origin-left bg-brand transition-transform duration-300 ${
+                      active ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="hidden md:block">
+          <Link href="/contact" className="btn btn-primary min-h-11 px-5 text-sm">
+            Book a date
+            <ArrowRight />
+          </Link>
+        </div>
 
         <button
           type="button"
-          onClick={() =>
-            setMobileMenuPath((current) => (current === pathname ? null : pathname))
-          }
-          className="md:hidden inline-flex items-center justify-center size-10 rounded-lg border border-[rgba(255,255,255,0.12)] text-[#d1d5dc]"
-          aria-label="Toggle navigation menu"
-          aria-expanded={isMobileMenuOpen}
+          onClick={() => setMenuPath((cur) => (cur === pathname ? null : pathname))}
+          className="inline-flex size-11 items-center justify-center rounded-full border border-line-strong text-ink md:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
-          <svg className="size-5" viewBox="0 0 24 24" fill="none">
-            {isMobileMenuOpen ? (
-              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <svg className="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            {open ? (
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             ) : (
-              <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M4 8h16M4 16h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             )}
           </svg>
         </button>
+      </nav>
 
-        <div className="hidden md:flex items-center gap-1">
-          {links.map((link) => {
-            const isActive = pathname === link.path;
-            return (
-              <Link
-                key={link.path}
-                href={link.path}
-                className="relative px-4 py-2 rounded-lg transition-colors duration-200"
-              >
-                <span
-                  className={`text-sm tracking-[1.4px] relative z-10 uppercase transition-colors duration-200 ${
-                    isActive ? "text-[#ff003f]" : "text-[#99a1af] hover:text-white"
-                  }`}
-                  style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600 }}
-                >
-                  {link.label}
-                </span>
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNav"
-                    className="absolute inset-0 bg-[rgba(255,0,63,0.1)] rounded-lg border border-[rgba(255,0,63,0.3)]"
-                    transition={{ type: "spring", duration: 0.5 }}
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-[rgba(255,255,255,0.06)] bg-[#0a0a0a]/95 px-4 pb-4 pt-2">
-          <div className="flex flex-col gap-1">
-            {links.map((link) => {
-              const isActive = pathname === link.path;
-              return (
+      {open && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 top-[72px] flex flex-col justify-between overflow-y-auto bg-night px-5 pb-8 pt-6 md:hidden"
+        >
+          <ul className="flex flex-col">
+            {[{ path: "/", label: "Home" }, ...links].map((link, i) => (
+              <li key={link.path} className="border-b border-line">
                 <Link
-                  key={link.path}
                   href={link.path}
-                  onClick={() => setMobileMenuPath(null)}
-                  className={`px-3 py-2.5 rounded-lg text-sm tracking-[1.3px] uppercase transition-colors duration-200 ${
-                    isActive
-                      ? "text-[#ff003f] bg-[rgba(255,0,63,0.12)] border border-[rgba(255,0,63,0.35)]"
-                      : "text-[#99a1af] border border-transparent hover:text-white hover:bg-[rgba(255,255,255,0.06)]"
+                  onClick={() => setMenuPath(null)}
+                  aria-current={pathname === link.path ? "page" : undefined}
+                  className={`flex items-baseline justify-between py-4 ${
+                    pathname === link.path ? "text-brand" : "text-ink"
                   }`}
-                  style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 600 }}
                 >
-                  {link.label}
+                  <span className="display text-5xl">{link.label}</span>
+                  <span className="meta">{String(i + 1).padStart(2, "0")}</span>
                 </Link>
-              );
-            })}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-10 flex flex-col gap-6">
+            <Link href="/contact" onClick={() => setMenuPath(null)} className="btn btn-primary w-full">
+              Book a date
+              <ArrowRight />
+            </Link>
+            <div className="flex gap-3">
+              {(["instagram", "soundcloud", "tiktok"] as const).map((key) => (
+                <a
+                  key={key}
+                  href={socials[key].href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`DJ Lidan on ${socials[key].label}`}
+                  className="flex size-11 items-center justify-center rounded-full border border-line-strong"
+                >
+                  <SocialIcon name={key} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}
-    </motion.nav>
+    </header>
   );
 }

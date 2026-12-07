@@ -1,126 +1,86 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, absoluteUrl, site, socialList } from "@/lib/site";
 import "./globals.css";
 
-const SITE_URL = "https://www.lidanmusic.com";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
-const TITLE =
-  "DJ Lidan (Nadil Kottegoda) | Progressive House DJ & Electronic Music Producer Sri Lanka";
+const TITLE = "DJ Lidan | Progressive House DJ & Producer in Colombo, Sri Lanka";
 
-const DESCRIPTION =
-  "DJ Lidan (Nadil Kottegoda) is a Colombo-based Sri Lankan progressive house DJ and underground electronic music producer. Explore original music, immersive DJ mixes, live performances, upcoming events, galleries, and book DJ Lidan for clubs, festivals, nightlife events, private parties, and corporate functions across Sri Lanka.";
-
-const OG_IMAGE = `${SITE_URL}/preview.png`;
+export const viewport: Viewport = {
+  themeColor: "#0a0909",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-
   title: {
     default: TITLE,
     template: "%s | DJ Lidan",
   },
-
-  description: DESCRIPTION,
-
-  applicationName: "DJ Lidan",
-
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: SITE_URL }],
+  creator: site.name,
+  publisher: site.name,
+  category: "Music",
   keywords: [
     "DJ Lidan",
+    "Lidan",
     "Nadil Kottegoda",
-    "Nadil Nimnaka",
-    "Sri Lanka DJ",
+    "progressive house DJ Sri Lanka",
     "Colombo DJ",
-    "Progressive House DJ",
-    "Progressive House Producer",
-    "Electronic Music Producer Sri Lanka",
-    "Underground Electronic Music",
-    "Electronic Dance Music Sri Lanka",
-    "House Music Sri Lanka",
-    "Melodic House DJ",
-    "Club DJ Sri Lanka",
-    "Festival DJ Sri Lanka",
-    "DJ Booking Sri Lanka",
-    "Hire DJ Sri Lanka",
-    "Nightlife DJ",
-    "Corporate Event DJ",
-    "Private Event DJ",
-    "DJ Mixes",
-    "SoundCloud DJ",
-    "Electronic Artist Sri Lanka",
+    "melodic house DJ",
+    "hire a DJ in Sri Lanka",
+    "DJ booking Colombo",
+    "electronic music producer Sri Lanka",
   ],
-
-  authors: [
-    {
-      name: "DJ Lidan",
-      url: SITE_URL,
-    },
-  ],
-
-  creator: "DJ Lidan",
-
-  publisher: "DJ Lidan",
-
-  category: "Music",
-
-  alternates: {
-    canonical: SITE_URL,
-  },
-
+  alternates: { canonical: "/" },
   verification: {
     google: "BLZMGZuK9dHBORuKIHARth1kagN3PmHPaK-rtnKXblU",
   },
-
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
-
-    siteName: "DJ Lidan",
-
+    siteName: site.name,
     title: TITLE,
-
-    description: DESCRIPTION,
-
+    description: site.description,
     url: SITE_URL,
-
     locale: "en_US",
-
     images: [
       {
-        url: OG_IMAGE,
+        url: site.ogImage,
         width: 1200,
         height: 630,
-        alt: "DJ Lidan - Progressive House DJ and Electronic Music Producer",
-        type: "image/png",
+        alt: "DJ Lidan, progressive house DJ from Colombo, Sri Lanka",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-
     title: TITLE,
-
-    description: DESCRIPTION,
-
-    images: [OG_IMAGE],
+    description: site.description,
+    images: [site.ogImage],
   },
-
   robots: {
     index: true,
     follow: true,
-
     googleBot: {
       index: true,
       follow: true,
@@ -131,6 +91,56 @@ export const metadata: Metadata = {
   },
 };
 
+// One connected graph: WebSite -> Person (the artist) <- booking Service.
+// Pages add their own nodes (events, playlist, gallery) that reference #person.
+const siteGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: site.name,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": ["Person", "MusicGroup"],
+      "@id": `${SITE_URL}/#person`,
+      name: site.name,
+      alternateName: site.alternateNames,
+      url: SITE_URL,
+      image: absoluteUrl("/images/gallery/Studio-3.jpeg"),
+      description: site.description,
+      genre: site.genres,
+      jobTitle: "DJ and electronic music producer",
+      nationality: { "@type": "Country", name: site.country },
+      homeLocation: {
+        "@type": "Place",
+        name: `${site.city}, ${site.country}`,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: site.city,
+          addressCountry: site.countryCode,
+        },
+      },
+      knowsAbout: ["Progressive house", "Melodic house", "DJ performance", "Music production"],
+      email: `mailto:${site.email}`,
+      sameAs: socialList.map((s) => s.href),
+    },
+    {
+      "@type": "Service",
+      "@id": `${SITE_URL}/#booking`,
+      name: "DJ Lidan bookings",
+      serviceType: "DJ performance",
+      url: absoluteUrl("/contact"),
+      provider: { "@id": `${SITE_URL}/#person` },
+      areaServed: { "@type": "Country", name: site.country },
+      description:
+        "Progressive and melodic house DJ sets for clubs, festivals, private events, weddings and corporate events across Sri Lanka and abroad.",
+    },
+  ],
+};
 
 export default function RootLayout({
   children,
@@ -140,126 +150,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${archivo.variable} ${jetbrains.variable} h-full antialiased dark`}
     >
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-
-              "@graph": [
-                {
-                  "@type": "Person",
-
-                  "@id": `${SITE_URL}/#person`,
-
-                  name: "DJ Lidan",
-
-                  alternateName: [
-                    "Nadil Kottegoda",
-                    "Nadil Nimnaka",
-                  ],
-
-                  url: SITE_URL,
-
-                  image: OG_IMAGE,
-
-                  description:
-                    "DJ Lidan is a Colombo-based Sri Lankan progressive house DJ and underground electronic music producer creating immersive soundscapes, evolving melodies, and emotionally driven electronic music experiences.",
-
-                  nationality: "Sri Lankan",
-
-                  jobTitle: [
-                    "DJ",
-                    "Electronic Music Producer",
-                    "Progressive House Producer",
-                  ],
-
-                  homeLocation: {
-                    "@type": "Place",
-                    name: "Colombo, Sri Lanka",
-                  },
-
-                  knowsAbout: [
-                    "Progressive House",
-                    "Electronic Music",
-                    "DJ Performance",
-                    "Music Production",
-                    "Sound Design",
-                    "Live Events",
-                  ],
-
-                  sameAs: [
-                    "https://www.instagram.com/lidan.music",
-                    "https://soundcloud.com/nadil-nimnaka",
-                    "https://web.facebook.com/people/Nadil-Kottegoda/100026373379257/?locale=zh_CN",
-                    "https://www.tiktok.com/@lidan.music2?_r=1&_t=ZS-98bE6ofeKsX",
-                  ],
-                },
-
-
-                {
-                  "@type": "MusicGroup",
-
-                  "@id": `${SITE_URL}/#music`,
-
-                  name: "DJ Lidan",
-
-                  url: SITE_URL,
-
-                  image: OG_IMAGE,
-
-                  genre: [
-                    "Progressive House",
-                    "Underground Electronic",
-                    "Electronic Dance Music",
-                  ],
-
-                  description: DESCRIPTION,
-
-                  location: {
-                    "@type": "Place",
-                    name: "Colombo, Sri Lanka",
-                  },
-                },
-
-
-                {
-                  "@type": "ProfessionalService",
-
-                  name: "DJ Lidan Booking",
-
-                  url: `${SITE_URL}/contact`,
-
-                  description:
-                    "Professional DJ performances available for clubs, festivals, nightlife events, corporate functions, private parties, and special events across Sri Lanka.",
-
-                  areaServed: {
-                    "@type": "Country",
-                    name: "Sri Lanka",
-                  },
-
-                  serviceType:
-                    "Professional DJ Performance",
-                },
-              ],
-            }),
-          }}
-        />
-      </head>
-
-      <body className="min-h-full flex flex-col bg-[#050505] text-white">
-        <AppShell>
-          {children}
-        </AppShell>
-
-        <Toaster
-          theme="dark"
-          position="top-right"
-          richColors
-        />
+      <body className="min-h-full flex flex-col bg-night text-ink">
+        <JsonLd data={siteGraph} />
+        <AppShell>{children}</AppShell>
+        <Toaster theme="dark" position="top-right" richColors />
       </body>
     </html>
   );

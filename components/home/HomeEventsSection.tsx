@@ -1,182 +1,93 @@
 import Link from "next/link";
-import { ScrollReveal } from "@/components/animations/ScrollReveal";
+
+import { ArrowRight } from "@/components/site/icons";
+import { SectionHeading } from "@/components/site/SectionHeading";
 import type { HomeEvent } from "@/lib/home-content";
+import { pastShows } from "@/lib/site";
 
-type HomeEventsSectionProps = {
-  events: HomeEvent[];
-};
+export type UpcomingEvent = HomeEvent & { parsedDate: Date };
 
-function parseEventDate(event: HomeEvent) {
-  const fullDate = `${event.date} ${event.year}`;
-  return new Date(fullDate);
-}
-
-export function HomeEventsSection({ events }: HomeEventsSectionProps) {
-  const today = new Date();
+/** Events from the CMS are stored as "12 Dec" + "2026"; keep future ones, soonest first. */
+export function getUpcomingEvents(events: HomeEvent[], now = new Date()): UpcomingEvent[] {
+  const today = new Date(now);
   today.setHours(0, 0, 0, 0);
 
-  const upcomingEvents = events
-    .map((event) => ({
-      ...event,
-      parsedDate: parseEventDate(event),
-    }))
-    .filter((event) => event.parsedDate >= today)
+  return events
+    .map((event) => ({ ...event, parsedDate: new Date(`${event.date} ${event.year}`) }))
+    .filter((event) => !Number.isNaN(event.parsedDate.getTime()) && event.parsedDate >= today)
     .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime());
+}
+
+export function HomeEventsSection({ upcoming }: { upcoming: UpcomingEvent[] }) {
+  const hasUpcoming = upcoming.length > 0;
 
   return (
-    <section id="events" className="py-16 sm:py-24 px-4 sm:px-6">
-      <div className="max-w-[1108px] mx-auto">
-        <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-6 border-b border-[rgba(255,255,255,0.1)] mb-8 sm:mb-10">
-          <div>
-            <p
-              className="text-[#ff003f] tracking-[3px] uppercase text-xs mb-3"
-              style={{ fontFamily: "var(--font-space)", fontWeight: 700 }}
-            >
-              DJ Lidan — Live Dates
-            </p>
-            <h2
-              className="text-[clamp(36px,6vw,60px)] leading-none text-white uppercase"
-              style={{ fontFamily: "var(--font-bebas)" }}
-            >
-              Upcoming Sets
-            </h2>
-            <p
-              className="text-[14px] text-[#99a1af] mt-2"
-              style={{ fontFamily: "var(--font-space)", fontWeight: 400 }}
-            >
-              Catch DJ Lidan live across Sri Lanka&apos;s underground progressive
-              and electronic music circuit.
-            </p>
-          </div>
+    <section id="events" aria-labelledby="events-title" className="border-t border-line py-24 md:py-32">
+      <div className="wrap">
+        <SectionHeading
+          index="02"
+          label="Live"
+          id="events-title"
+          title={hasUpcoming ? "Upcoming dates" : "Recent stages"}
+          action={
+            <Link href="/contact" className="link-arrow">
+              <span className="link-draw">Book a date</span>
+              <ArrowRight />
+            </Link>
+          }
+        >
+          {hasUpcoming
+            ? "Where to hear DJ Lidan next, across Sri Lanka's progressive and melodic house nights."
+            : "No public dates are announced right now. These are some of the rooms, gardens and forests he has played."}
+        </SectionHeading>
 
-          <Link
-            href="/contact"
-            className="flex items-center gap-2 hover:gap-3 transition-all duration-300 shrink-0"
-          >
-            <span
-              className="text-[#ff003f] tracking-[1.4px] uppercase text-[12px]"
-              style={{ fontFamily: "var(--font-space)", fontWeight: 700 }}
-            >
-              Book a Date
-            </span>
-            <svg className="size-4" fill="none" viewBox="0 0 16 16">
-              <path
-                d="M3.33333 8H12.6667"
-                stroke="#FF003F"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.33333"
-              />
-              <path
-                d="M8.66667 4L12.6667 8L8.66667 12"
-                stroke="#FF003F"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.33333"
-              />
-            </svg>
-          </Link>
-        </ScrollReveal>
-
-        <div className="space-y-3">
-          {upcomingEvents.map((event, index) => {
-            const isHighlight = index === 0;
-
-            return (
-              <ScrollReveal
-                key={event.date + event.venue}
-                delay={index * 0.08}
-                yOffset={24}
-                className={`bg-[#111] border rounded-[16px] px-4 sm:px-6 py-4 sm:py-5 group cursor-pointer transition-all duration-300 ${
-                  isHighlight
-                    ? "border-[rgba(255,0,63,0.4)] shadow-[0_0_30px_rgba(255,0,63,0.07)]"
-                    : "border-[rgba(255,255,255,0.05)] hover:border-[rgba(255,0,63,0.25)]"
-                }`}
+        {hasUpcoming ? (
+          <ul className="border-t border-line">
+            {upcoming.map((event) => (
+              <li
+                key={`${event.date}-${event.year}-${event.venue}`}
+                className="grid grid-cols-[5.5rem_1fr] items-center gap-x-6 gap-y-1 border-b border-line py-6 md:grid-cols-[9rem_1fr_auto] md:py-8"
               >
-                <div className="flex items-start sm:items-center gap-4 sm:gap-6 lg:gap-10 min-w-0 w-full">
-                  <div className="text-center shrink-0 w-14">
-                    <div
-                      className="text-[24px] leading-none text-[#ff003f]"
-                      style={{
-                        fontFamily: "var(--font-bebas)",
-                        letterSpacing: "1px",
-                      }}
-                    >
-                      {event.date}
-                    </div>
-                    <div
-                      className="text-[10px] tracking-[1.5px] text-[#6a7282] mt-0.5"
-                      style={{
-                        fontFamily: "var(--font-space)",
-                        fontWeight: 500,
-                      }}
-                    >
-                      {event.year}
-                    </div>
-                  </div>
-
-                  <div className="w-px h-10 bg-[rgba(255,255,255,0.08)] shrink-0" />
-
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                      <h3
-                        className="text-[15px] sm:text-[17px] text-white break-words"
-                        style={{
-                          fontFamily: "var(--font-space)",
-                          fontWeight: 600,
-                        }}
-                      >
-                        {event.venue}
-                      </h3>
-                      <span
-                        className="text-[10px] tracking-[1.5px] uppercase text-[#ff003f] border border-[rgba(255,0,63,0.35)] px-2 py-0.5 rounded-full inline shrink-0"
-                        style={{
-                          fontFamily: "var(--font-space)",
-                          fontWeight: 600,
-                        }}
-                      >
-                        {event.tag}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <svg
-                        className="size-3.5 shrink-0"
-                        fill="none"
-                        viewBox="0 0 16 16"
-                      >
-                        <path
-                          d="M8 1.333C5.42 1.333 3.333 3.42 3.333 6c0 3.5 4.667 8.667 4.667 8.667S12.667 9.5 12.667 6C12.667 3.42 10.58 1.333 8 1.333Z"
-                          stroke="#99A1AF"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.33333"
-                        />
-                        <path
-                          d="M8 7.333A1.333 1.333 0 1 0 8 4.667a1.333 1.333 0 0 0 0 2.666Z"
-                          stroke="#99A1AF"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.33333"
-                        />
-                      </svg>
-
-                      <span
-                        className="text-[12px] text-[#99a1af]"
-                        style={{
-                          fontFamily: "var(--font-space)",
-                          fontWeight: 400,
-                        }}
-                      >
-                        {event.location}
-                      </span>
-                    </div>
-                  </div>
+                <p className="display row-span-2 text-4xl leading-none text-brand md:row-span-1 md:text-6xl">
+                  <time dateTime={event.parsedDate.toISOString().slice(0, 10)}>
+                    {event.date}
+                    <span className="meta mt-2 block font-sans normal-case">{event.year}</span>
+                  </time>
+                </p>
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight md:text-3xl">{event.venue}</h3>
+                  <p className="mt-1 text-ink-2">{event.location}</p>
                 </div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
+                {event.tag ? (
+                  <p className="meta col-start-2 md:col-start-auto md:text-right">{event.tag}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ol className="grid border-t border-line md:grid-cols-2 md:gap-x-12">
+            {pastShows.map((show, i) => (
+              <li
+                key={show.name}
+                className="flex items-baseline justify-between gap-6 border-b border-line py-5"
+              >
+                <span className="flex items-baseline gap-5">
+                  <span className="meta w-6">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-xl font-semibold tracking-tight md:text-2xl">{show.name}</span>
+                </span>
+                <span className="meta shrink-0 text-right">
+                  {show.place ? (
+                    <span className="hidden sm:inline">
+                      {show.place}
+                      {show.year ? " · " : ""}
+                    </span>
+                  ) : null}
+                  {show.year}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
     </section>
   );
