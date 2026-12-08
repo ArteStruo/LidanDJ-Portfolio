@@ -19,8 +19,13 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <Navigation />
-      <main className="flex-1 flex flex-col">{children}</main>
+      <main id="main" className="flex flex-1 flex-col">
+        {children}
+      </main>
       <Footer />
     </>
   );

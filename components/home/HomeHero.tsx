@@ -1,134 +1,82 @@
-import Link from "next/link";
 import Image from "next/image";
-import { FadeIn } from "@/components/animations/FadeIn";
-import { FadeInUp } from "@/components/animations/FadeInUp";
+import Link from "next/link";
 
-type HomeHeroProps = {
-  tags: string[];
-};
+import { ArrowRight, PlayIcon } from "@/components/site/icons";
+import { HeroTurntable } from "@/components/three/HeroTurntable";
+import { facts } from "@/lib/site";
 
-export function HomeHero({ tags }: HomeHeroProps) {
+import heroPhoto from "@/public/images/gallery/FlyingDust-afters-f.jpeg";
+
+export function HomeHero() {
   return (
-    <div className="min-h-screen relative overflow-hidden">
-
-      {/* Background Image */}
-      <div className="absolute inset-0 z-0">
+    <section aria-labelledby="hero-title" className="relative isolate min-h-[100svh] overflow-hidden">
+      {/* Photo: full-bleed on phones, right-hand panel on desktop */}
+      <div className="absolute inset-0 -z-10 lg:left-auto lg:w-[46%]">
         <Image
-          src="/images/gallery/Studio-2.jpeg"
-          alt="DJ Lidan"
+          src={heroPhoto}
+          alt="DJ Lidan smiling and raising a hand behind Pioneer DJ decks at Flying Dust Afters"
           fill
-          priority
-          className="object-cover object-[70%_20%] scale-105"
+          preload
+          placeholder="blur"
+          sizes="(min-width: 1024px) 46vw, 100vw"
+          className="object-cover object-[50%_20%]"
         />
+        <div className="absolute inset-0 bg-gradient-to-t from-night via-night/70 to-night/10 lg:bg-gradient-to-r lg:from-night lg:via-night/20 lg:to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 hidden h-40 bg-gradient-to-t from-night to-transparent lg:block" />
       </div>
 
-      {/* Overlays */}
-      <div className="absolute inset-0 z-10">
-        {/* Dark overlay (reduced for better image visibility) */}
-        <div className="absolute inset-0 bg-[#111] opacity-40" />
+      {/* Desktop: interactive turntable over the lower half of the photo */}
+      <HeroTurntable className="absolute bottom-[3%] right-[-1%] hidden aspect-[4/3] w-[min(48vw,760px)] lg:block" />
 
-        {/* Gradient for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[rgba(5,5,5,0.6)] to-transparent" />
+      <div className="wrap pointer-events-none relative z-10 flex min-h-[100svh] flex-col justify-end pb-10 pt-32 lg:justify-center lg:pb-16">
+        <div data-enter className="pointer-events-auto max-w-[44rem] lg:w-[56%]">
+          <p className="index-label" style={{ "--i": 0 } as React.CSSProperties}>
+            <b>Colombo</b>
+            <span aria-hidden="true" className="h-px w-8 bg-line-strong" />
+            Progressive &amp; melodic house
+          </p>
 
-        {/* Subtle brand tint */}
-        <div className="absolute inset-0 bg-[rgba(255,0,63,0.05)]" />
-      </div>
+          <h1 id="hero-title" className="mt-6" style={{ "--i": 1 } as React.CSSProperties}>
+            <span className="display block whitespace-nowrap text-[clamp(4.5rem,11vw,10rem)]">
+              DJ <span className="text-brand">Lidan</span>
+            </span>
+            <span className="mt-5 block max-w-xl text-[clamp(1.25rem,2.2vw,1.75rem)] font-medium leading-snug tracking-tight text-ink">
+              Progressive house DJ and producer from Colombo, Sri Lanka.
+            </span>
+          </h1>
 
-      {/* Content */}
-      <div className="relative z-20 flex items-center justify-center min-h-screen px-4 sm:px-6">
-        <div className="max-w-[900px] text-center pt-24 sm:pt-20">
+          <p className="lead mt-5 max-w-lg" style={{ "--i": 2 } as React.CSSProperties}>
+            Slow-building, melodic sets for clubs, festivals and afters, from a tight two
+            hours to a twelve-hour marathon.
+          </p>
 
-          <FadeInUp
-            delay={0.1}
-            className="text-[#ff003f] tracking-[3px] sm:tracking-[4px] uppercase mb-5 sm:mb-6 text-[11px] sm:text-sm"
-            style={{ fontFamily: "var(--font-space)", fontWeight: 700 }}
+          <div
+            className="mt-9 flex flex-col gap-3 sm:flex-row"
+            style={{ "--i": 3 } as React.CSSProperties}
           >
-            DJ Lidan · Colombo, Sri Lanka
-          </FadeInUp>
-
-          <FadeInUp delay={0.2} duration={0.8} yOffset={40}>
-            <h1
-              className="text-[clamp(46px,12vw,128px)] leading-[0.92] tracking-[-1px] sm:tracking-[-2px] text-white uppercase"
-              style={{ fontFamily: "var(--font-bebas)" }}
-            >
-              Deep &amp;
-            </h1>
-            <h1
-              className="text-[clamp(46px,12vw,128px)] leading-[0.92] tracking-[-1px] sm:tracking-[-2px] uppercase bg-clip-text text-transparent"
-              style={{
-                fontFamily: "var(--font-bebas)",
-                backgroundImage:
-                  "linear-gradient(90deg, rgb(255, 0, 63) 0%, rgb(255, 77, 121) 100%)",
-              }}
-            >
-              Atmospheric
-            </h1>
-          </FadeInUp>
-
-          <FadeInUp delay={0.5} className="mt-8 sm:mt-10 mb-10 sm:mb-14 max-w-[600px] mx-auto">
-            <p
-              className="text-[17px] sm:text-[20px] leading-[28px] sm:leading-[32px] text-[#d1d5dc] mb-3"
-              style={{ fontFamily: "var(--font-space)", fontWeight: 300 }}
-            >
-              Sri Lanka&apos;s foremost progressive and electronic music DJ.
-            </p>
-            <p
-              className="text-[14px] sm:text-[16px] leading-[24px] sm:leading-[26px] text-[#99a1af]"
-              style={{ fontFamily: "var(--font-space)", fontWeight: 400 }}
-            >
-              Crafting hypnotic underground journeys from the heart of Colombo — deep progressive house,
-              atmospheric electronic music, and relentless marathon sets.
-            </p>
-          </FadeInUp>
-
-          <FadeInUp delay={0.7} className="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
-            <Link
-              href="/music"
-              className="bg-[#ff003f] h-[50px] sm:h-[54px] px-6 sm:px-8 rounded-full flex items-center justify-center gap-3 transition-transform duration-300 hover:scale-105 w-full sm:w-auto"
-            >
-              <svg className="size-5" fill="none" viewBox="0 0 20 20">
-                <path
-                  d="M9.5 4.16667V15.8333M9.5 15.8333C9.5 17.2141 8.38071 18.3333 7 18.3333C5.61929 18.3333 4.5 17.2141 4.5 15.8333C4.5 14.4526 5.61929 13.3333 7 13.3333C8.38071 13.3333 9.5 14.4526 9.5 15.8333ZM15.5 14.1667V4.16667M15.5 14.1667C15.5 15.5474 14.3807 16.6667 13 16.6667C11.6193 16.6667 10.5 15.5474 10.5 14.1667C10.5 12.7859 11.6193 11.6667 13 11.6667C14.3807 11.6667 15.5 12.7859 15.5 14.1667Z"
-                  stroke="white"
-                  strokeWidth="1.66667"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span
-                className="text-[14px] tracking-[1.6px] uppercase text-white"
-                style={{ fontFamily: "var(--font-space)", fontWeight: 700 }}
-              >
-                Listen Now
-              </span>
-            </Link>
-
-            <a
-              href="#events"
-              className="h-[50px] sm:h-[54px] px-6 sm:px-8 rounded-full flex items-center justify-center border border-[rgba(255,255,255,0.2)] transition-all duration-300 hover:border-[rgba(255,255,255,0.4)] hover:bg-[rgba(255,255,255,0.05)] w-full sm:w-auto"
-            >
-              <span
-                className="text-[14px] tracking-[1.6px] uppercase text-white"
-                style={{ fontFamily: "var(--font-space)", fontWeight: 700 }}
-              >
-                View Events
-              </span>
+            <a href="#listen" className="btn btn-primary">
+              <PlayIcon className="size-3.5" />
+              Play the latest mix
             </a>
-          </FadeInUp>
+            <Link href="/contact" className="btn btn-ghost">
+              Book a date
+              <ArrowRight />
+            </Link>
+          </div>
 
-          <FadeIn delay={1.0} className="flex items-center justify-center gap-2.5 sm:gap-6 mt-12 sm:mt-16 flex-wrap">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-[10px] sm:text-[11px] tracking-[1.5px] sm:tracking-[2px] uppercase text-[rgba(255,255,255,0.25)] border border-[rgba(255,255,255,0.08)] px-2.5 sm:px-3 py-1 rounded-full"
-                style={{ fontFamily: "var(--font-space)", fontWeight: 500 }}
-              >
-                {tag}
-              </span>
+          <dl
+            className="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6"
+            style={{ "--i": 4 } as React.CSSProperties}
+          >
+            {facts.map((f) => (
+              <div key={f.label} className="flex flex-col">
+                <dt className="meta mt-1">{f.label}</dt>
+                <dd className="display order-first text-4xl text-ink sm:text-5xl">{f.value}</dd>
+              </div>
             ))}
-          </FadeIn>
+          </dl>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

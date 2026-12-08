@@ -1,55 +1,67 @@
 import type { Metadata } from "next";
 
-import { ContactInfo } from "@/components/contact/ContactInfo";
 import { ContactBookingForm } from "@/components/contact/ContactBookingForm";
+import { ContactInfo } from "@/components/contact/ContactInfo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd } from "@/components/seo/breadcrumbs";
+import { SITE_URL, absoluteUrl, site } from "@/lib/site";
+
+const TITLE = "Book DJ Lidan: DJ Bookings in Sri Lanka";
+const DESCRIPTION =
+  "Book DJ Lidan, Colombo progressive house DJ, for club nights, festivals, private events, weddings and corporate events in Sri Lanka and abroad. Send an inquiry or email directly.";
 
 export const metadata: Metadata = {
-  title: "Contact & Bookings",
-  description:
-    "Book DJ Lidan for club nights, private events, and collaborations. Send your enquiry and get booking details directly.",
-  alternates: {
-    canonical: "/contact",
-  },
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact & Bookings | DJ Lidan",
-    description:
-      "Book DJ Lidan for club nights, private events, and collaborations. Send your enquiry and get booking details directly.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: "/contact",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Contact DJ Lidan",
-      },
-    ],
+    images: [{ url: site.ogImage, width: 1200, height: 630, alt: "Book DJ Lidan" }],
   },
   twitter: {
-    title: "Contact & Bookings | DJ Lidan",
-    description:
-      "Book DJ Lidan for club nights, private events, and collaborations. Send your enquiry and get booking details directly.",
-    images: ["/og-image.jpg"],
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [site.ogImage],
   },
 };
 
 export default function ContactPage() {
-  return (
-    <div className="min-h-screen bg-[#0a0a0a] pt-24 sm:pt-32 pb-16 sm:pb-20 relative">
-      {/* Top Border Gradient */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-[min(512px,90vw)]"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(255, 0, 63) 50%, rgba(0, 0, 0, 0) 100%)",
-        }}
-      />
+  const contactLd = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    url: absoluteUrl("/contact"),
+    name: TITLE,
+    description: DESCRIPTION,
+    about: { "@id": `${SITE_URL}/#booking` },
+    mainEntity: {
+      "@id": `${SITE_URL}/#person`,
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "booking",
+        email: site.email,
+        telephone: site.phone,
+        areaServed: site.countryCode,
+      },
+    },
+  };
 
-      <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16">
-          <ContactInfo />
-          <ContactBookingForm />
+  return (
+    <>
+      <JsonLd data={contactLd} />
+      <JsonLd data={breadcrumbLd("Bookings", "/contact")} />
+      <section aria-labelledby="contact-title" className="pb-24 pt-32 md:pb-32 md:pt-40">
+        <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <ContactInfo />
+          </div>
+          <div className="lg:col-span-7">
+            <ContactBookingForm />
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

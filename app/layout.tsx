@@ -1,26 +1,32 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, absoluteUrl, site, socialList } from "@/lib/site";
 import "./globals.css";
 
-const SITE_URL = "https://www.lidanmusic.com";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
-const TITLE = "DJ Lidan — Progressive House DJ from Sri Lanka";
-const DESCRIPTION =
-  "DJ Lidan is a Progressive House DJ based in Sri Lanka. Listen to exclusive mixes, catch upcoming event dates, browse the gallery, and book for your next event.";
-const OG_IMAGE = `${SITE_URL}/preview.png`;
+const TITLE = "DJ Lidan | Progressive House DJ & Producer in Colombo, Sri Lanka";
+
+export const viewport: Viewport = {
+  themeColor: "#0a0909",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -28,47 +34,49 @@ export const metadata: Metadata = {
     default: TITLE,
     template: "%s | DJ Lidan",
   },
-  description: DESCRIPTION,
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: SITE_URL }],
+  creator: site.name,
+  publisher: site.name,
+  category: "Music",
   keywords: [
     "DJ Lidan",
-    "Progressive House DJ",
-    "Sri Lanka DJ",
-    "DJ booking Sri Lanka",
-    "electronic music Sri Lanka",
-    "DJ mixes",
-    "live DJ events",
+    "Lidan",
+    "Nadil Kottegoda",
+    "progressive house DJ Sri Lanka",
+    "Colombo DJ",
+    "melodic house DJ",
+    "hire a DJ in Sri Lanka",
+    "DJ booking Colombo",
+    "electronic music producer Sri Lanka",
   ],
-  authors: [{ name: "DJ Lidan", url: SITE_URL }],
-  creator: "DJ Lidan",
-  publisher: "DJ Lidan",
-  alternates: {
-    canonical: SITE_URL,
-  },
+  alternates: { canonical: "/" },
   verification: {
     google: "BLZMGZuK9dHBORuKIHARth1kagN3PmHPaK-rtnKXblU",
   },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
-    siteName: "DJ Lidan",
+    siteName: site.name,
     title: TITLE,
-    description: DESCRIPTION,
+    description: site.description,
     url: SITE_URL,
     locale: "en_US",
     images: [
       {
-        url: OG_IMAGE,
+        url: site.ogImage,
         width: 1200,
         height: 630,
-        alt: "DJ Lidan — Progressive House",
-        type: "image/png",
+        alt: "DJ Lidan, progressive house DJ from Colombo, Sri Lanka",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
-    description: DESCRIPTION,
-    images: [OG_IMAGE],
+    description: site.description,
+    images: [site.ogImage],
   },
   robots: {
     index: true,
@@ -83,6 +91,57 @@ export const metadata: Metadata = {
   },
 };
 
+// One connected graph: WebSite -> Person (the artist) <- booking Service.
+// Pages add their own nodes (events, playlist, gallery) that reference #person.
+const siteGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: site.name,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": ["Person", "MusicGroup"],
+      "@id": `${SITE_URL}/#person`,
+      name: site.name,
+      alternateName: site.alternateNames,
+      url: SITE_URL,
+      image: absoluteUrl("/images/gallery/Studio-3.jpeg"),
+      description: site.description,
+      genre: site.genres,
+      jobTitle: "DJ and electronic music producer",
+      nationality: { "@type": "Country", name: site.country },
+      homeLocation: {
+        "@type": "Place",
+        name: `${site.city}, ${site.country}`,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: site.city,
+          addressCountry: site.countryCode,
+        },
+      },
+      knowsAbout: ["Progressive house", "Melodic house", "DJ performance", "Music production"],
+      email: `mailto:${site.email}`,
+      sameAs: socialList.map((s) => s.href),
+    },
+    {
+      "@type": "Service",
+      "@id": `${SITE_URL}/#booking`,
+      name: "DJ Lidan bookings",
+      serviceType: "DJ performance",
+      url: absoluteUrl("/contact"),
+      provider: { "@id": `${SITE_URL}/#person` },
+      areaServed: { "@type": "Country", name: site.country },
+      description:
+        "Progressive and melodic house DJ sets for clubs, festivals, private events, weddings and corporate events across Sri Lanka and abroad.",
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -91,34 +150,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${archivo.variable} ${jetbrains.variable} h-full antialiased dark`}
     >
-      <head>
-        {/* JSON-LD structured data — helps Google understand who/what this site is */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "MusicGroup",
-              name: "DJ Lidan",
-              url: SITE_URL,
-              image: OG_IMAGE,
-              genre: "Progressive House",
-              description: DESCRIPTION,
-              address: {
-                "@type": "PostalAddress",
-                addressCountry: "LK",
-              },
-              sameAs: [
-                "https://www.instagram.com/lidan.music/",
-                "https://soundcloud.com/nadil-nimnaka",
-              ],
-            }),
-          }}
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-[#050505] text-white">
+      <body className="min-h-full flex flex-col bg-night text-ink">
+        <JsonLd data={siteGraph} />
         <AppShell>{children}</AppShell>
         <Toaster theme="dark" position="top-right" richColors />
       </body>
