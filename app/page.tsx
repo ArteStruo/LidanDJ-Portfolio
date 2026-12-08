@@ -67,7 +67,7 @@ export default async function HomePage() {
   return (
     <>
       {eventsLd ? <JsonLd data={eventsLd} /> : null}
-      <HomeHero />
+      <HomeHero latest={tracks[0]} />
       <HomeLatestMix tracks={tracks} />
       <HomeEventsSection upcoming={upcoming} />
       <HomeMoments />
