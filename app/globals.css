@@ -290,6 +290,22 @@ body {
     animation-delay: calc(var(--i, 0) * 90ms + 80ms);
   }
 
+  /* Hero photo settles into place once, behind the rising text. */
+  .hero-photo {
+    animation: settle 1.8s var(--ease-out-soft) both;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0.4;
+      transform: scale(1.06);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   /* Form fields */
   .field {
     width: 100%;
