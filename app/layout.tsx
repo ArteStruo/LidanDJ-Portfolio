@@ -4,7 +4,7 @@ import { Toaster } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { SITE_URL, absoluteUrl, site, socialList } from "@/lib/site";
+import { SITE_URL, absoluteUrl, isProductionDeploy, site, socialList } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -51,7 +51,8 @@ export const metadata: Metadata = {
     "DJ booking Colombo",
     "electronic music producer Sri Lanka",
   ],
-  alternates: { canonical: "/" },
+  // No site-wide canonical: each page sets its own, so 404s and admin pages
+  // never claim to be the home page.
   verification: {
     google: "BLZMGZuK9dHBORuKIHARth1kagN3PmHPaK-rtnKXblU",
   },
@@ -79,11 +80,11 @@ export const metadata: Metadata = {
     images: [site.ogImage],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: isProductionDeploy,
+    follow: isProductionDeploy,
     googleBot: {
-      index: true,
-      follow: true,
+      index: isProductionDeploy,
+      follow: isProductionDeploy,
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,

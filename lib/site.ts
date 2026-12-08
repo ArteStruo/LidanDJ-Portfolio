@@ -8,6 +8,14 @@
 // and canonicals must always point at the real domain.
 export const SITE_URL = "https://www.lidanmusic.com";
 
+/**
+ * True on the live site (and locally). Vercel sets VERCEL_ENV to "preview" on
+ * preview deployments, which must stay out of Google's index.
+ */
+export const isProductionDeploy = process.env.VERCEL_ENV
+  ? process.env.VERCEL_ENV === "production"
+  : true;
+
 export const site = {
   name: "DJ Lidan",
   shortName: "Lidan",
