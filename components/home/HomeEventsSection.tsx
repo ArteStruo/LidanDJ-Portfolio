@@ -77,7 +77,7 @@ export function HomeEventsSection({ upcoming }: { upcoming: UpcomingEvent[] }) {
                 </span>
                 <span className="meta shrink-0 text-right">
                   {show.place ? (
-                    <span className="hidden sm:inline">
+                    <span className="hidden lg:inline">
                       {show.place}
                       {show.year ? " · " : ""}
                     </span>
