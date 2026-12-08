@@ -88,7 +88,7 @@ export function HomeHero({ latest }: { latest?: MusicTrack }) {
               <span className="min-w-0 flex-1">
                 <span className="meta block">Latest mix</span>
                 <span className="mt-0.5 block truncate font-medium text-ink">
-                  {latest.title.replace(/s*(.*)s*$/, "")}
+                  {latest.title.replace(/\s*\(.*\)\s*$/, "")}
                 </span>
               </span>
               <ArrowRight className="size-4 shrink-0 text-ink-2 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-ink" />
